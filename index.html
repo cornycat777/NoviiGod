@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body style="margin: 0;
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+    url(./foto/99px_ru_wallpaper_282359_zasnejennij_gorod_v_rojdestvenskuu_noch_avtor_tomi_vgisanen.jpg);
+  color: #fff;">
+
+<!-- Фоновый минутный огонек -->
+    <div id="minuteFlash" class="minute-flash"></div>
+
+    <!-- Снег и конфетти -->
+    <canvas id="snowCanvas"></canvas>
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- Лакричная палочка с таймером -->
+    <div class="candy-cane-wrapper">
+        <div class="timer-card">
+            <h1 class="title" id="title">До Нового <span id="nextYear"></span> года</h1>
+            <div class="countdown" id="countdown">
+                <div class="time-box">
+                    <span class="number" id="days">00</span>
+                    <span class="label">Дней</span>
+                </div>
+                <span class="separator">:</span>
+                <div class="time-box">
+                    <span class="number" id="hours">00</span>
+                    <span class="label">Часов</span>
+                </div>
+                <span class="separator">:</span>
+                <div class="time-box">
+                    <span class="number" id="minutes">00</span>
+                    <span class="label">Минут</span>
+                </div>
+                <span class="separator">:</span>
+                <div class="time-box">
+                    <span class="number" id="seconds">00</span>
+                    <span class="label">Секунд</span>
+                </div>
+            </div>
+            <div class="new-year-msg" id="newYearMsg">С Новым Годом! 🎉</div>
+        </div>
+    </div>
+
+    <!-- Кнопки интерактивов -->
+    <div class="nav-buttons">
+        <button class="nav-btn" onclick="openModal('houseModal')">🍪 Пряничный домик</button>
+        <button class="nav-btn" onclick="openModal('sparklerModal')">✨ Бенгальский огонь</button>
+        <button class="nav-btn" onclick="openModal('tangerineModal')">🍊 Почистить мандарин</button>
+    </div>
+
+    <!-- Ходящий персонаж (замени character.png на свою картинку) -->
+    <div id="walker" title="Нажми на меня!">
+        <img src="./character.gif" alt="Персонаж" onerror="this.style.display='none'; this.parentElement.textContent='🎅';">
+    </div>
+
+    <!-- Полноэкранный режим персонажа с подарками -->
+    <div id="partyOverlay" onclick="closeParty()">
+        <div id="giantCharacter"></div>
+    </div>
+
+    <!-- МОДАЛКА 1: ПРЯНИЧНЫЙ ДОМИК -->
+    <div class="modal" id="houseModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('houseModal')">×</button>
+            <h2>🍪 Собери свой пряничный домик</h2>
+            <div class="house-layout">
+                <div class="scene" id="scene">
+                    <div class="moon"></div>
+                    <div class="house" id="house">
+                        <div class="chimney" id="chimney"></div>
+                        <div class="roof" id="roof"></div>
+                        <div class="roof-icing" id="roofIcing"></div>
+                        <div class="walls" id="walls">
+                            <div class="window left" id="winLeft"></div>
+                            <div class="window right" id="winRight"></div>
+                            <div class="door" id="door"></div>
+                            <div class="base-icing" id="baseIcing"></div>
+                        </div>
+                    </div>
+                    <div class="decorations-layer" id="decorLayer"></div>
+                </div>
+
+                <div class="house-controls">
+                    <div>
+                        <div class="section-title">Цвет стен</div>
+                        <div class="btn-row">
+                            <div class="color-dot" style="background:#b5652c" onclick="walls.style.backgroundColor='#b5652c'"></div>
+                            <div class="color-dot" style="background:#8d4b1e" onclick="walls.style.backgroundColor='#8d4b1e'"></div>
+                            <div class="color-dot" style="background:#d49257" onclick="walls.style.backgroundColor='#d49257'"></div>
+                            <div class="color-dot" style="background:#e5989b" onclick="walls.style.backgroundColor='#e5989b'"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="section-title">Цвет крыши</div>
+                        <div class="btn-row">
+                            <div class="color-dot" style="background:#a85620" onclick="roof.style.borderBottomColor='#a85620'"></div>
+                            <div class="color-dot" style="background:#d62828" onclick="roof.style.borderBottomColor='#d62828'"></div>
+                            <div class="color-dot" style="background:#2b6f4e" onclick="roof.style.borderBottomColor='#2b6f4e'"></div>
+                            <div class="color-dot" style="background:#f1faee" onclick="roof.style.borderBottomColor='#f1faee'"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="section-title">Детали</div>
+                        <div class="btn-row">
+                            <button class="ctrl-btn" onclick="toggleHouseEl('door', this)">🚪 Дверь</button>
+                            <button class="ctrl-btn" onclick="toggleWindows(this)">🪟 Окна</button>
+                            <button class="ctrl-btn" onclick="toggleHouseEl('chimney', this)">🧱 Труба</button>
+                            <button class="ctrl-btn" onclick="toggleIcing(this)">🤍 Глазурь</button>
+                            <button class="ctrl-btn" onclick="house.classList.toggle('lights-on'); this.classList.toggle('active')">💡 Свет</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="section-title">Украшения (перетаскивай, двойной клик — удалить)</div>
+                        <div class="btn-row">
+                            <button class="ctrl-btn" onclick="addSticker('🍭')">🍭</button>
+                            <button class="ctrl-btn" onclick="addSticker('🍬')">🍬</button>
+                            <button class="ctrl-btn" onclick="addSticker('🎄')">🎄</button>
+                            <button class="ctrl-btn" onclick="addSticker('⛄')">⛄</button>
+                            <button class="ctrl-btn" onclick="addSticker('⭐')">⭐</button>
+                            <button class="ctrl-btn" onclick="addSticker('🎀')">🎀</button>
+                        </div>
+                    </div>
+                    <button class="ctrl-btn" style="background:rgba(214,26,44,0.65)" onclick="decorLayer.innerHTML=''">🧹 Очистить украшения</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА 2: БЕНГАЛЬСКИЙ ОГОНЬ -->
+    <div class="modal" id="sparklerModal">
+        <div class="modal-box" style="max-width:680px;">
+            <button class="modal-close" onclick="closeModal('sparklerModal')">×</button>
+            <h2>✨ Зажги бенгальский огонь</h2>
+            <p style="color:#ffccd2; margin-bottom:12px; font-size:0.9rem;">Нажми кнопку и води мышкой или пальцем по экрану!</p>
+            <div class="sparkler-stage" id="sparklerStage">
+                <canvas id="sparklerCanvas"></canvas>
+            </div>
+            <div style="margin-top:14px; display:flex; gap:10px; justify-content:center;">
+                <button class="nav-btn" id="igniteBtn" onclick="toggleSparkler()">🔥 Зажечь</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА 3: ОЧИСТКА МАНДАРИНА -->
+    <div class="modal" id="tangerineModal">
+        <div class="modal-box" style="max-width:560px;">
+            <button class="modal-close" onclick="closeModal('tangerineModal')">×</button>
+            <h2>🍊 Почисти мандарин</h2>
+            <p style="color:#ffccd2; margin-bottom:14px; font-size:0.9rem;">Нажимай на кусочки кожуры, чтобы отрывать их и получать пожелания.</p>
+            <div class="tangerine-wrap">
+                <div class="tangerine-plate" id="tangerinePlate">
+                    <div class="tangerine-core">🍊</div>
+                </div>
+                <div class="wish-box" id="wishBox">Оторви первый кусочек кожуры!</div>
+                <button class="nav-btn" onclick="resetTangerine()">🔄 Новый мандарин</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- МОДАЛКИ --- */
+        function openModal(id) {
+            document.getElementById(id).classList.add('open');
+            if (id === 'sparklerModal') resizeSparkler();
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+            if (id === 'sparklerModal') sparklerOn = false;
+        }
+
+        /* --- ТАЙМЕР И МИНУТНЫЙ ОГОНЕК --- */
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const nextYearEl = document.getElementById('nextYear');
+        const flashEl = document.getElementById('minuteFlash');
+        let lastMinute = new Date().getMinutes();
+        let flashTimeout = null;
+
+        function triggerMinuteFlash() {
+            flashEl.classList.remove('active');
+            void flashEl.offsetWidth;
+            flashEl.classList.add('active');
+            if (flashTimeout) clearTimeout(flashTimeout);
+            flashTimeout = setTimeout(() => flashEl.classList.remove('active'), 10000);
+        }
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+
+        function updateCountdown() {
+            const now = new Date();
+            const nextYear = now.getFullYear() + 1;
+            const newYearDate = new Date(nextYear, 0, 1, 0, 0, 0);
+            nextYearEl.textContent = nextYear;
+
+            if (now.getMinutes() !== lastMinute) {
+                lastMinute = now.getMinutes();
+                triggerMinuteFlash();
+            }
+
+            const diff = newYearDate - now;
+            if (diff <= 0) {
+                document.getElementById('countdown').style.display = 'none';
+                document.getElementById('title').style.display = 'none';
+                document.getElementById('newYearMsg').style.display = 'block';
+                return;
+            }
+            daysEl.textContent = pad(Math.floor(diff / 86400000));
+            hoursEl.textContent = pad(Math.floor((diff / 3600000) % 24));
+            minutesEl.textContent = pad(Math.floor((diff / 60000) % 60));
+            secondsEl.textContent = pad(Math.floor((diff / 1000) % 60));
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        /* --- ПАДАЮЩИЙ СНЕГ --- */
+        const snowCanvas = document.getElementById('snowCanvas');
+        const sCtx = snowCanvas.getContext('2d');
+        let sw, sh;
+        const flakes = [];
+
+        function resizeSnow() {
+            sw = snowCanvas.width = window.innerWidth;
+            sh = snowCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeSnow);
+        resizeSnow();
+
+        for (let i = 0; i < 85; i++) {
+            flakes.push({
+                x: Math.random() * sw,
+                y: Math.random() * sh,
+                r: Math.random() * 3.2 + 1,
+                vy: Math.random() * 1.1 + 0.4,
+                vx: Math.random() * 0.6 - 0.3,
+                a: Math.random() * 0.55 + 0.25
+            });
+        }
+
+        function drawSnow() {
+            sCtx.clearRect(0, 0, sw, sh);
+            for (const f of flakes) {
+                f.y += f.vy;
+                f.x += f.vx + Math.sin(f.y * 0.02) * 0.35;
+                if (f.y > sh + 10) { f.y = -10; f.x = Math.random() * sw; }
+                sCtx.beginPath();
+                sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                sCtx.fillStyle = `rgba(255,255,255,${f.a})`;
+                sCtx.fill();
+            }
+            requestAnimationFrame(drawSnow);
+        }
+        drawSnow();
+
+        /* --- ИНТЕРАКТИВ 1: ПРЯНИЧНЫЙ ДОМИК --- */
+        const walls = document.getElementById('walls');
+        const roof = document.getElementById('roof');
+        const house = document.getElementById('house');
+        const decorLayer = document.getElementById('decorLayer');
+
+        function toggleHouseEl(id, btn) {
+            document.getElementById(id).classList.toggle('show');
+            btn.classList.toggle('active');
+        }
+        function toggleWindows(btn) {
+            document.getElementById('winLeft').classList.toggle('show');
+            document.getElementById('winRight').classList.toggle('show');
+            btn.classList.toggle('active');
+        }
+        function toggleIcing(btn) {
+            document.getElementById('roofIcing').classList.toggle('show');
+            document.getElementById('baseIcing').classList.toggle('show');
+            btn.classList.toggle('active');
+        }
+        function addSticker(emoji) {
+            const el = document.createElement('div');
+            el.className = 'placed-item';
+            el.textContent = emoji;
+            el.style.left = (230 + Math.random() * 80 - 40) + 'px';
+            el.style.top = (190 + Math.random() * 80 - 40) + 'px';
+            el.addEventListener('dblclick', () => el.remove());
+
+            let dragging = false;
+            const scene = document.getElementById('scene');
+            const move = (cx, cy) => {
+                if (!dragging) return;
+                const r = scene.getBoundingClientRect();
+                el.style.left = Math.max(15, Math.min(r.width - 15, cx - r.left)) + 'px';
+                el.style.top = Math.max(15, Math.min(r.height - 15, cy - r.top)) + 'px';
+            };
+            el.addEventListener('mousedown', e => { dragging = true; e.preventDefault(); });
+            window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+            window.addEventListener('mouseup', () => dragging = false);
+            el.addEventListener('touchstart', () => dragging = true, { passive: true });
+            window.addEventListener('touchmove', e => { if (dragging) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            window.addEventListener('touchend', () => dragging = false);
+            decorLayer.appendChild(el);
+        }
+
+        /* --- ИНТЕРАКТИВ 2: БЕНГАЛЬСКИЙ ОГОНЬ --- */
+        const spCanvas = document.getElementById('sparklerCanvas');
+        const spCtx = spCanvas.getContext('2d');
+        const spStage = document.getElementById('sparklerStage');
+        let sparklerOn = false;
+        let spX = 240, spY = 180;
+        const sparks = [];
+
+        function resizeSparkler() {
+            spCanvas.width = spStage.clientWidth || 600;
+            spCanvas.height = spStage.clientHeight || 360;
+            spX = spCanvas.width / 2;
+            spY = spCanvas.height / 2;
+        }
+        spStage.addEventListener('mousemove', e => {
+            const r = spStage.getBoundingClientRect();
+            spX = e.clientX - r.left;
+            spY = e.clientY - r.top;
+        });
+        spStage.addEventListener('touchmove', e => {
+            const r = spStage.getBoundingClientRect();
+            spX = e.touches[0].clientX - r.left;
+            spY = e.touches[0].clientY - r.top;
+        }, { passive: true });
+
+        function toggleSparkler() {
+            sparklerOn = !sparklerOn;
+            document.getElementById('igniteBtn').textContent = sparklerOn ? '🧯 Потушить' : '🔥 Зажечь';
+        }
+
+        function animateSparkler() {
+            spCtx.fillStyle = 'rgba(7, 9, 14, 0.25)';
+            spCtx.fillRect(0, 0, spCanvas.width, spCanvas.height);
+
+            // Палочка бенгальского огня
+            spCtx.strokeStyle = '#aaa';
+            spCtx.lineWidth = 4;
+            spCtx.beginPath();
+            spCtx.moveTo(spX, spY);
+            spCtx.lineTo(spX, spY + 95);
+            spCtx.stroke();
+
+            if (sparklerOn) {
+                for (let i = 0; i < 14; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = Math.random() * 6 + 1.5;
+                    sparks.push({
+                        x: spX, y: spY,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
+                        life: 1,
+                        c: Math.random() > 0.3 ? '#ffe066' : '#ffffff'
+                    });
+                }
+                spCtx.beginPath();
+                spCtx.arc(spX, spY, 10 + Math.random() * 6, 0, Math.PI * 2);
+                spCtx.fillStyle = 'rgba(255, 240, 180, 0.9)';
+                spCtx.fill();
+            }
+
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const p = sparks[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.12;
+                p.life -= 0.035;
+                if (p.life <= 0) { sparks.splice(i, 1); continue; }
+                spCtx.strokeStyle = p.c;
+                spCtx.globalAlpha = p.life;
+                spCtx.lineWidth = 2;
+                spCtx.beginPath();
+                spCtx.moveTo(p.x, p.y);
+                spCtx.lineTo(p.x - p.vx * 1.8, p.y - p.vy * 1.8);
+                spCtx.stroke();
+            }
+            spCtx.globalAlpha = 1;
+            requestAnimationFrame(animateSparkler);
+        }
+        animateSparkler();
+
+        /* --- ИНТЕРАКТИВ 3: ОЧИСТКА МАНДАРИНА --- */
+        const wishes = [
+            "Пусть каждый день приносит повод для улыбки! ✨",
+            "Здоровья, тепла и уюта в доме! 🏡",
+            "Пусть сбудется самая заветная мечта! 🌟",
+            "Больше ярких путешествий и приятных встреч! ✈️",
+            "Вдохновения и лёгких решений в любом деле! 🎨",
+            "Финансового благополучия и приятных сюрпризов! 🎁",
+            "Пусть рядом всегда будут любящие люди! ❤️",
+            "Волшебного года и настоящей сказки! 🎄"
+        ];
+        const plate = document.getElementById('tangerinePlate');
+        const wishBox = document.getElementById('wishBox');
+
+        function resetTangerine() {
+            plate.querySelectorAll('.peel-piece').forEach(el => el.remove());
+            wishBox.textContent = 'Оторви первый кусочек кожуры!';
+            const count = 8;
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'peel-piece';
+                const angle = (i / count) * Math.PI * 2;
+                const radius = 56;
+                piece.style.left = (120 + Math.cos(angle) * radius - 48) + 'px';
+                piece.style.top = (120 + Math.sin(angle) * radius - 48) + 'px';
+                piece.textContent = i + 1;
+                piece.addEventListener('click', () => {
+                    if (piece.classList.contains('peeled')) return;
+                    piece.classList.add('peeled');
+                    wishBox.textContent = wishes[i % wishes.length];
+                });
+                plate.appendChild(piece);
+            }
+        }
+        resetTangerine();
+
+        /* --- ХОДЯЩИЙ ПЕРСОНАЖ И ПОДАРКИ С КОНФЕТТИ --- */
+        const walker = document.getElementById('walker');
+        let posX = 0, dir = 1, walkPaused = false;
+        const speed = 1.6;
+
+        function walkLoop() {
+            if (!walkPaused) {
+                const maxX = window.innerWidth - walker.offsetWidth;
+                posX += speed * dir;
+                if (posX >= maxX) { posX = maxX; dir = -1; }
+                else if (posX <= 0) { posX = 0; dir = 1; }
+                walker.style.left = posX + 'px';
+                walker.style.setProperty('--dir', dir);
+            }
+            requestAnimationFrame(walkLoop);
+        }
+        walkLoop();
+
+        const fxCanvas = document.getElementById('fxCanvas');
+        const fxCtx = fxCanvas.getContext('2d');
+        const confetti = [];
+        function resizeFx() {
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeFx);
+        resizeFx();
+
+        function burstConfetti(x, y) {
+            const colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#ffffff', '#f77f00'];
+            for (let i = 0; i < 65; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 8 + 3;
+                confetti.push({
+                    x, y,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s - 3,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vr: Math.random() * 12 - 6,
+                    life: 1
+                });
+            }
+        }
+
+        function animateConfetti() {
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const c = confetti[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += 0.18;
+                c.rot += c.vr;
+                c.life -= 0.014;
+                if (c.life <= 0) { confetti.splice(i, 1); continue; }
+                fxCtx.save();
+                fxCtx.globalAlpha = c.life;
+                fxCtx.translate(c.x, c.y);
+                fxCtx.rotate(c.rot * Math.PI / 180);
+                fxCtx.fillStyle = c.color;
+                fxCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.65);
+                fxCtx.restore();
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+        animateConfetti();
+
+        const partyOverlay = document.getElementById('partyOverlay');
+        const giantChar = document.getElementById('giantCharacter');
+        let partyActive = false;
+
+        walker.addEventListener('click', () => {
+            if (partyActive) return;
+            partyActive = true;
+            walkPaused = true;
+
+            // Копируем твоего персонажа в гигантский размер
+            giantChar.innerHTML = walker.innerHTML;
+            partyOverlay.classList.add('active');
+
+            // Удаляем старые подарки, если остались
+            document.querySelectorAll('.gift-box').forEach(g => g.remove());
+
+            // Разбрасываем 6 подарков по разным частям экрана
+            const giftCoords = [
+                { x: 18, y: 24 }, { x: 82, y: 22 },
+                { x: 16, y: 74 }, { x: 84, y: 76 },
+                { x: 50, y: 18 }, { x: 50, y: 84 }
+            ];
+
+            giftCoords.forEach((pos, idx) => {
+                const g = document.createElement('div');
+                g.className = 'gift-box';
+                g.textContent = '🎁';
+                g.style.left = '50%';
+                g.style.top = '50%';
+                partyOverlay.appendChild(g);
+
+                // Разлёт из центра
+                setTimeout(() => {
+                    g.style.transform = 'translate(-50%, -50%) scale(1)';
+                    g.style.left = pos.x + 'vw';
+                    g.style.top = pos.y + 'vh';
+                }, 120 + idx * 120);
+
+                // Открытие по очереди с конфетти
+                setTimeout(() => {
+                    g.classList.add('opening');
+                    g.textContent = '🎊';
+                    burstConfetti((pos.x / 100) * window.innerWidth, (pos.y / 100) * window.innerHeight);
+                }, 1100 + idx * 450);
+            });
+        });
+
+        function closeParty() {
+            partyOverlay.classList.remove('active');
+            document.querySelectorAll('.gift-box').forEach(g => g.remove());
+            walkPaused = false;
+            partyActive = false;
+        }
+    </script>
+
+</body>
+</html>
