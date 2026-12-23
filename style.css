@@ -1,0 +1,585 @@
+/* Слой для падающего снега */
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Слой для конфетти и искр */
+        #fxCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        /* Огонек на заднем фоне (мелькает раз в минуту на 10 секунд) */
+        .minute-flash {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 140vmax;
+            height: 140vmax;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: radial-gradient(circle, 
+                rgba(255, 230, 128, 0.48) 0%, 
+                rgba(255, 80, 60, 0.25) 25%, 
+                rgba(255, 20, 40, 0.1) 50%, 
+                transparent 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(40px);
+        }
+
+        .minute-flash.active {
+            animation: flicker10s 10s ease-in-out forwards;
+        }
+
+        @keyframes flicker10s {
+            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+            10%  { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+            20%  { opacity: 0.4; transform: translate(-50%, -50%) scale(0.95); }
+            35%  { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+            50%  { opacity: 0.5; transform: translate(-50%, -50%) scale(0.98); }
+            65%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1.02); }
+            80%  { opacity: 0.35; transform: translate(-50%, -50%) scale(0.95); }
+            90%  { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+
+        /* Контейнер в виде бело-красной лакричной палочки */
+        .candy-cane-wrapper {
+            position: relative;
+            z-index: 2;
+            padding: 22px;
+            border-radius: 90px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #d61a2c 0px,
+                #d61a2c 26px,
+                #ffffff 26px,
+                #ffffff 52px,
+                #b01020 52px,
+                #b01020 56px
+            );
+            background-size: 74px 74px;
+            animation: moveStripes 4s linear infinite;
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.75),
+                inset 0 8px 14px rgba(255, 255, 255, 0.8),
+                inset 0 -10px 18px rgba(90, 0, 10, 0.65);
+        }
+
+        @keyframes moveStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 74px 0; }
+        }
+
+        .timer-card {
+            background: linear-gradient(160deg, #1d090d 0%, #2d0c12 100%);
+            border-radius: 68px;
+            padding: 36px 52px;
+            text-align: center;
+            box-shadow: 
+                inset 0 4px 20px rgba(0, 0, 0, 0.8),
+                0 0 0 4px rgba(255, 255, 255, 0.15);
+        }
+
+        .title {
+            font-size: 1.35rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #ffccd2;
+            margin-bottom: 22px;
+            text-shadow: 0 2px 10px rgba(214, 26, 44, 0.6);
+        }
+
+        .countdown {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 84px;
+        }
+
+        .number {
+            font-size: 3.4rem;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(180deg, #ffffff 45%, #ff8a95 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+            font-variant-numeric: tabular-nums;
+        }
+
+        .label {
+            margin-top: 8px;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #e6a8af;
+        }
+
+        .separator {
+            font-size: 2.6rem;
+            font-weight: bold;
+            color: #d61a2c;
+            margin-top: -22px;
+            text-shadow: 0 0 10px rgba(214, 26, 44, 0.7);
+        }
+
+        .new-year-msg {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            display: none;
+        }
+
+        /* Кнопки интерактивов */
+        .nav-buttons {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 28px;
+        }
+
+        .nav-btn {
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .nav-btn:hover {
+            background: #d61a2c;
+            border-color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(214, 26, 44, 0.5);
+        }
+
+        /* Модальные окна интерактивов */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 3, 5, 0.82);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 40;
+            padding: 16px;
+        }
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-box {
+            position: relative;
+            background: linear-gradient(160deg, #1d1216 0%, #2a141b 100%);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 28px;
+            padding: 24px;
+            max-width: 960px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+            text-align: center;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .modal-close:hover {
+            background: #d61a2c;
+        }
+
+        .modal h2 {
+            color: #ffe3e6;
+            margin-bottom: 16px;
+            font-size: 1.5rem;
+        }
+
+        /* --- ИНТЕРАКТИВ 1: ПРЯНИЧНЫЙ ДОМИК --- */
+        .house-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .scene {
+            position: relative;
+            width: 460px;
+            height: 390px;
+            max-width: 100%;
+            background: linear-gradient(180deg, #162436 0%, #243b55 68%, #e8f1f8 68%, #ffffff 100%);
+            border-radius: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+        .moon {
+            position: absolute;
+            top: 22px;
+            right: 32px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #fff6cc;
+            box-shadow: 0 0 26px rgba(255, 240, 150, 0.7);
+        }
+        .house {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 260px;
+            height: 250px;
+        }
+        .chimney {
+            position: absolute;
+            top: 12px;
+            right: 45px;
+            width: 36px;
+            height: 58px;
+            background: #9c5221;
+            border: 4px solid #fff;
+            border-radius: 6px;
+            display: none;
+            z-index: 2;
+        }
+        .chimney.show { display: block; }
+        .roof {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 145px solid transparent;
+            border-right: 145px solid transparent;
+            border-bottom: 112px solid #a85620;
+            z-index: 4;
+            transition: border-bottom-color 0.2s;
+        }
+        .roof-icing {
+            position: absolute;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 292px;
+            height: 22px;
+            background: radial-gradient(circle at 14px 5px, #fff 12px, transparent 13px) repeat-x;
+            background-size: 28px 22px;
+            z-index: 5;
+            display: none;
+        }
+        .roof-icing.show { display: block; }
+        .walls {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 228px;
+            height: 146px;
+            background: #b5652c;
+            border-radius: 0 0 10px 10px;
+            border: 4px solid #7d4017;
+            z-index: 3;
+            transition: background-color 0.2s;
+        }
+        .base-icing {
+            position: absolute;
+            bottom: -5px;
+            left: -5px;
+            width: 230px;
+            height: 16px;
+            background: #fff;
+            border-radius: 10px;
+            display: none;
+        }
+        .base-icing.show { display: block; }
+        .door {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56px;
+            height: 80px;
+            background: #6e3512;
+            border: 4px solid #fff;
+            border-bottom: none;
+            border-radius: 28px 28px 0 0;
+            display: none;
+        }
+        .door.show { display: block; }
+        .door::after {
+            content: '';
+            position: absolute;
+            right: 8px;
+            top: 40px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffd166;
+        }
+        .window {
+            position: absolute;
+            top: 34px;
+            width: 42px;
+            height: 42px;
+            background: #3a4f66;
+            border: 4px solid #fff;
+            border-radius: 8px;
+            display: none;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+        .window.show { display: block; }
+        .window.left { left: 22px; }
+        .window.right { right: 22px; }
+        .house.lights-on .window {
+            background: #ffe066;
+            box-shadow: 0 0 20px rgba(255, 224, 102, 0.9);
+        }
+        .decorations-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+        }
+        .placed-item {
+            position: absolute;
+            font-size: 1.8rem;
+            cursor: grab;
+            transform: translate(-50%, -50%);
+        }
+        .house-controls {
+            width: 310px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+        .section-title {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffd8be;
+            margin-bottom: 6px;
+        }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .ctrl-btn {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            padding: 7px 11px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .ctrl-btn.active { background: #d61a2c; }
+        .color-dot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+        }
+
+        /* --- ИНТЕРАКТИВ 2: БЕНГАЛЬСКИЙ ОГОНЬ --- */
+        .sparkler-stage {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            background: radial-gradient(circle at center, #141926 0%, #07090e 100%);
+            border-radius: 22px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            cursor: crosshair;
+        }
+        #sparklerCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- ИНТЕРАКТИВ 3: ОЧИСТКА МАНДАРИНА --- */
+        .tangerine-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+        .tangerine-plate {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .tangerine-core {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ffbe55 0%, #f77f00 65%, #d65a00 100%);
+            box-shadow: inset 0 0 25px rgba(255, 240, 200, 0.6), 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+        }
+        .peel-piece {
+            position: absolute;
+            width: 96px;
+            height: 96px;
+            background: linear-gradient(145deg, #ff9f1c 0%, #e85d04 100%);
+            border: 3px solid #ffd166;
+            border-radius: 55% 45% 40% 60%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+        .peel-piece:hover {
+            transform: scale(1.08);
+        }
+        .peel-piece.peeled {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.3) rotate(40deg);
+        }
+        .wish-box {
+            min-height: 68px;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 215, 130, 0.35);
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 1.05rem;
+            color: #ffe8b6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+        }
+
+        /* --- ХОДЯЩИЙ ПЕРСОНАЖ ВНИЗУ ЭКРАНА --- */
+        #walker {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 82px;
+            height: 82px;
+            z-index: 25;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            font-size: 62px;
+            animation: walkBob 0.4s ease-in-out infinite alternate;
+            transform-origin: bottom center;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+        }
+        #walker img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        @keyframes walkBob {
+            0%   { transform: translateY(0) scaleX(var(--dir, 1)); }
+            100% { transform: translateY(-7px) scaleX(var(--dir, 1)); }
+        }
+
+        /* --- СЦЕНА НА ВЕСЬ ЭКРАН С ПОДАРКАМИ --- */
+        #partyOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 3, 6, 0.85);
+            z-index: 80;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        #partyOverlay.active {
+            display: flex;
+        }
+        #giantCharacter {
+            font-size: 28vmin;
+            max-width: 65vw;
+            max-height: 65vh;
+            animation: giantPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            filter: drop-shadow(0 0 40px rgba(255, 220, 120, 0.7));
+            z-index: 82;
+        }
+        #giantCharacter img {
+            max-width: 60vw;
+            max-height: 60vh;
+            object-fit: contain;
+        }
+        @keyframes giantPop {
+            0% { transform: scale(0.1) rotate(-15deg); opacity: 0; }
+            60% { transform: scale(1.12) rotate(6deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .gift-box {
+            position: fixed;
+            font-size: 56px;
+            z-index: 85;
+            transform: translate(-50%, -50%) scale(0);
+            transition: left 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2), top 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2), transform 0.35s ease;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+        }
+        .gift-box.opening {
+            transform: translate(-50%, -50%) scale(1.45) rotate(12deg);
+        }
+
+        @media (max-width: 650px) {
+            .candy-cane-wrapper { padding: 16px; border-radius: 50px; width: 94vw; }
+            .timer-card { border-radius: 36px; padding: 26px 12px; }
+            .countdown { gap: 8px; }
+            .time-box { min-width: 54px; }
+            .number { font-size: 2.1rem; }
+            .separator { font-size: 1.5rem; margin-top: -15px; }
+            .title { font-size: 1rem; }
+        }
